@@ -45,13 +45,13 @@ fun BienvenidaScreen(alComenzar: () -> Unit, alCrearCuenta: () -> Unit) {
         ) {
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
                 Text(
-                    text = "OYL",
+                    text = "Manicero",
                     style = MaterialTheme.typography.displayLarge,
                     fontWeight = FontWeight.Bold,
                     color = MaterialTheme.colorScheme.primary
                 )
                 Text(
-                    text = "FRUTOS SECOS",
+                    text = "Frutos secos",
                     style = MaterialTheme.typography.titleLarge
                 )
                 Spacer(modifier = Modifier.height(16.dp))
