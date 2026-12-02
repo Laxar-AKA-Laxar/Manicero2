@@ -139,6 +139,7 @@ fun MapaScreen(viewModel: MapaViewModel = viewModel()) {
     val seleccionada by viewModel.seleccionada.collectAsState()
     val ubicacion by viewModel.ubicacion.collectAsState()
     val aviso by viewModel.aviso.collectAsState()
+    val clima by viewModel.clima.collectAsState()
 
     val mapa = remember {
         configurarMapa(contexto)
@@ -255,6 +256,7 @@ fun MapaScreen(viewModel: MapaViewModel = viewModel()) {
                         )
                         Text(text = tienda.direccion)
                         Text(text = tienda.horario)
+                        ClimaTienda(clima, viewModel::reintentarClima)
                         viewModel.distanciaKm(tienda)?.let { distancia ->
                             Text(
                                 text = String.format(
