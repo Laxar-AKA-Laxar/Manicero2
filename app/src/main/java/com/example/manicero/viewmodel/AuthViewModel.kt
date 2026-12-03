@@ -3,7 +3,6 @@ package com.example.manicero.viewmodel
 import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
-import com.example.manicero.data.AppDatabase
 import com.example.manicero.data.Seguridad
 import com.example.manicero.data.SesionLocal
 import com.example.manicero.model.Usuario
@@ -81,7 +80,7 @@ data class RegistroUi(
 class AuthViewModel @JvmOverloads constructor(
     application: Application,
     private val repositorio: UsuarioRepository =
-        UsuarioRepository(AppDatabase.obtener(application).usuarioDao()),
+        UsuarioRepository(),
     private val sesion: SesionLocal = SesionLocal(application)
 ) : AndroidViewModel(application) {
 

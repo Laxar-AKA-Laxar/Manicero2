@@ -1,12 +1,17 @@
 package com.example.manicero.repository
 
 import com.example.manicero.data.ProductoDao
+import com.example.manicero.data.remote.ProductoApiService
+import com.example.manicero.data.remote.ProductoDto
+import com.example.manicero.data.remote.RetrofitBackend
 import com.example.manicero.model.Producto
 import java.util.Locale
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.first
 
-class ProductoRepository(private val dao: ProductoDao) {
+class ProductoRepository(
+    private val dao: ProductoDao,
+    private val api: ProductoApiService = RetrofitBackend.productos
+) {
 
     val productos: Flow<List<Producto>> = dao.obtenerTodos()
 
@@ -16,22 +21,79 @@ class ProductoRepository(private val dao: ProductoDao) {
 
     suspend fun buscarPorQr(codigo: String): Producto? = dao.buscarPorQr(codigo)
 
-    suspend fun guardar(producto: Producto) = dao.insertar(producto)
+    suspend fun refrescar() {
+        try {
+            dao.insertarTodos(api.listar().map { it.aModelo() })
+        } catch (e: Exception) {
+        }
+    }
 
-    suspend fun actualizar(producto: Producto) = dao.actualizar(producto)
+    suspend fun guardar(producto: Producto) {
+        try {
+            dao.insertar(api.crear(producto.aDto()).aModelo())
+        } catch (e: Exception) {
+        }
+    }
 
-    suspend fun cambiarActivo(id: Int, activo: Boolean) = dao.cambiarActivo(id, activo)
+    suspend fun actualizar(producto: Producto) {
+        try {
+            dao.insertar(api.actualizar(producto.id, producto.aDto()).aModelo())
+        } catch (e: Exception) {
+        }
+    }
 
-    suspend fun ajustarStock(id: Int, cambio: Int) = dao.ajustarStock(id, cambio)
+    suspend fun cambiarActivo(id: Int, activo: Boolean) {
+        val actual = dao.buscarPorId(id) ?: return
+        actualizar(actual.copy(activo = activo))
+    }
+
+    suspend fun ajustarStock(id: Int, cambio: Int) {
+        try {
+            dao.insertar(api.ajustarStock(id, cambio).aModelo())
+        } catch (e: Exception) {
+        }
+    }
 
     suspend fun nuevoCodigo(): String =
         "OYL-" + String.format(Locale.US, "%03d", dao.maximoId() + 1)
 
     suspend fun cargarDatosDePrueba() {
-        if (dao.obtenerTodos().first().isEmpty()) {
-            dao.insertarTodos(datosDePrueba)
+        try {
+            if (api.listar().isEmpty()) {
+                datosDePrueba.forEach { api.crear(it.aDto()) }
+            }
+        } catch (e: Exception) {
         }
+        refrescar()
     }
+
+    private fun ProductoDto.aModelo() = Producto(
+        id = id,
+        nombre = nombre,
+        categoria = categoria,
+        precio = precio,
+        stock = stock,
+        imagenUri = imagenUri,
+        codigoQr = codigoQr,
+        descripcion = descripcion ?: "",
+        presentacion = presentacion ?: "",
+        activo = activo,
+        stockMinimo = stockMinimo
+    )
+
+    private fun Producto.aDto() = ProductoDto(
+        id = id,
+        nombre = nombre,
+        categoria = categoria,
+        precio = precio,
+        stock = stock,
+        imagenUri = imagenUri,
+        codigoQr = codigoQr,
+        descripcion = descripcion,
+        presentacion = presentacion,
+        activo = activo,
+        stockMinimo = stockMinimo
+    )
 
     private val datosDePrueba = listOf(
         Producto(
