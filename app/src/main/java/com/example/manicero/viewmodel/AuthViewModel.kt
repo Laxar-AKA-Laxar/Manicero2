@@ -78,10 +78,12 @@ data class RegistroUi(
                 Validador.confirmacion(clave, confirmacion) == null
 }
 
-class AuthViewModel(application: Application) : AndroidViewModel(application) {
-
-    private val repositorio = UsuarioRepository(AppDatabase.obtener(application).usuarioDao())
-    private val sesion = SesionLocal(application)
+class AuthViewModel @JvmOverloads constructor(
+    application: Application,
+    private val repositorio: UsuarioRepository =
+        UsuarioRepository(AppDatabase.obtener(application).usuarioDao()),
+    private val sesion: SesionLocal = SesionLocal(application)
+) : AndroidViewModel(application) {
 
     private val _login = MutableStateFlow(LoginUi())
     val login: StateFlow<LoginUi> = _login
