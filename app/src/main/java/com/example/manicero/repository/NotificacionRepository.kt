@@ -6,11 +6,11 @@ import com.example.manicero.model.Notificacion
 import com.example.manicero.model.Pedido
 import java.util.Locale
 import kotlinx.coroutines.flow.Flow
+import com.example.manicero.data.remote.RetrofitBackend
 
 class NotificacionRepository(base: AppDatabase, private val notificador: Notificador) {
 
     private val dao = base.notificacionDao()
-    private val usuarios = base.usuarioDao()
 
     fun lista(usuarioId: Int): Flow<List<Notificacion>> = dao.observar(usuarioId)
 
@@ -21,9 +21,13 @@ class NotificacionRepository(base: AppDatabase, private val notificador: Notific
     suspend fun marcarTodas(usuarioId: Int) = dao.marcarTodas(usuarioId)
 
     suspend fun nuevoPedido(idPedido: Int) {
-        val administrador = usuarios.buscarPorAlias("admin") ?: return
+        val adminId = try {
+            RetrofitBackend.usuarios.listar().firstOrNull { it.alias == "admin" }?.id
+        } catch (e: Exception) {
+            null
+        } ?: return
         registrar(
-            administrador.id,
+            adminId,
             "Nuevo pedido recibido",
             "Pedido " + codigo(idPedido) + " pendiente de validación"
         )

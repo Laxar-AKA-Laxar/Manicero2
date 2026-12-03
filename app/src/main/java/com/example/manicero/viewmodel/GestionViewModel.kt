@@ -15,9 +15,11 @@ import kotlinx.coroutines.launch
 
 val FILTROS_GESTION = listOf("Todos", "Activos", "Inactivos")
 
-class GestionViewModel(application: Application) : AndroidViewModel(application) {
-
-    private val repositorio = ProductoRepository(AppDatabase.obtener(application).productoDao())
+class GestionViewModel @JvmOverloads constructor(
+    application: Application,
+    private val repositorio: ProductoRepository =
+        ProductoRepository(AppDatabase.obtener(application).productoDao())
+) : AndroidViewModel(application) {
 
     private val _busqueda = MutableStateFlow("")
     val busqueda: StateFlow<String> = _busqueda

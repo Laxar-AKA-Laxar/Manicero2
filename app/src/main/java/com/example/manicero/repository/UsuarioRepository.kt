@@ -31,7 +31,6 @@ class UsuarioRepository(
     suspend fun autenticar(alias: String, claveHash: String): Usuario? = try {
         api.login(LoginRequestDto(alias, claveHash)).aModelo()
     } catch (e: Exception) {
-        android.util.Log.e("LOGIN", "fallo login: " + e.toString())
         null
     }
 

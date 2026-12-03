@@ -16,9 +16,11 @@ sealed interface ResultadoQr {
     data class NoEncontrado(val codigo: String) : ResultadoQr
 }
 
-class EscanerViewModel(application: Application) : AndroidViewModel(application) {
-
-    private val repositorio = ProductoRepository(AppDatabase.obtener(application).productoDao())
+class EscanerViewModel @JvmOverloads constructor(
+    application: Application,
+    private val repositorio: ProductoRepository =
+        ProductoRepository(AppDatabase.obtener(application).productoDao())
+) : AndroidViewModel(application) {
 
     private val _resultado = MutableStateFlow<ResultadoQr>(ResultadoQr.Ninguno)
     val resultado: StateFlow<ResultadoQr> = _resultado

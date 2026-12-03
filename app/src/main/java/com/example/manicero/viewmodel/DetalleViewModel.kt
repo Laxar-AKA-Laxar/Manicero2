@@ -16,14 +16,15 @@ import kotlinx.coroutines.launch
 
 data class MensajeUi(val texto: String, val exito: Boolean)
 
-class DetalleViewModel(
+class DetalleViewModel @JvmOverloads constructor(
     application: Application,
-    savedStateHandle: SavedStateHandle
+    savedStateHandle: SavedStateHandle,
+    private val productos: ProductoRepository =
+        ProductoRepository(AppDatabase.obtener(application).productoDao()),
+    private val carrito: CarritoRepository =
+        CarritoRepository(AppDatabase.obtener(application).carritoDao())
 ) : AndroidViewModel(application) {
 
-    private val base = AppDatabase.obtener(application)
-    private val productos = ProductoRepository(base.productoDao())
-    private val carrito = CarritoRepository(base.carritoDao())
     private val idProducto: Int = savedStateHandle["id"] ?: -1
 
     val producto: StateFlow<Producto?> = productos.observarPorId(idProducto)

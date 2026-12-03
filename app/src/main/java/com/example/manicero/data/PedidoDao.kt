@@ -2,6 +2,7 @@ package com.example.manicero.data
 
 import androidx.room.Dao
 import androidx.room.Insert
+import androidx.room.OnConflictStrategy
 import androidx.room.Query
 import com.example.manicero.model.Pedido
 import com.example.manicero.model.PedidoItem
@@ -10,10 +11,10 @@ import kotlinx.coroutines.flow.Flow
 @Dao
 interface PedidoDao {
 
-    @Insert
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertarPedido(pedido: Pedido): Long
 
-    @Insert
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertarItems(items: List<PedidoItem>)
 
     @Query("SELECT * FROM pedidos WHERE usuarioId = :usuarioId ORDER BY fecha DESC")

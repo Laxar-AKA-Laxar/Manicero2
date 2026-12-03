@@ -66,6 +66,11 @@ class PedidoViewModel(application: Application) : AndroidViewModel(application) 
 
     fun fijarUsuario(usuario: Usuario?) {
         _usuario.value = usuario
+        if (usuario != null) {
+            viewModelScope.launch {
+                repositorio.refrescar(if (usuario.rol == "ADMIN") null else usuario.id)
+            }
+        }
     }
 
     fun cambiarFiltro(estado: String?) {
@@ -81,8 +86,9 @@ class PedidoViewModel(application: Application) : AndroidViewModel(application) 
     fun avanzar(pedido: Pedido) {
         val siguiente = EstadoPedido.siguiente(pedido.estado) ?: return
         viewModelScope.launch {
-            repositorio.cambiarEstado(pedido.id, siguiente)
-            notificaciones.estadoCambiado(pedido, siguiente)
+            if (repositorio.cambiarEstado(pedido.id, siguiente)) {
+                notificaciones.estadoCambiado(pedido, siguiente)
+            }
         }
     }
 
@@ -104,6 +110,10 @@ class PedidoViewModel(application: Application) : AndroidViewModel(application) 
                 }
             } catch (e: IllegalStateException) {
                 _confirmar.update { it.copy(cargando = false, error = "Tu carrito está vacío") }
+            } catch (e: Exception) {
+                _confirmar.update {
+                    it.copy(cargando = false, error = "No se pudo conectar con el servidor")
+                }
             }
         }
     }

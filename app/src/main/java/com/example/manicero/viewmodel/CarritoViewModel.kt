@@ -17,9 +17,11 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalCoroutinesApi::class)
-class CarritoViewModel(application: Application) : AndroidViewModel(application) {
-
-    private val repositorio = CarritoRepository(AppDatabase.obtener(application).carritoDao())
+class CarritoViewModel @JvmOverloads constructor(
+    application: Application,
+    private val repositorio: CarritoRepository =
+        CarritoRepository(AppDatabase.obtener(application).carritoDao())
+) : AndroidViewModel(application) {
 
     private val _usuarioId = MutableStateFlow(-1)
 

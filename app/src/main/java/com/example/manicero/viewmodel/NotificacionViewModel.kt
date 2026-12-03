@@ -16,12 +16,13 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalCoroutinesApi::class)
-class NotificacionesViewModel(application: Application) : AndroidViewModel(application) {
-
-    private val repositorio = NotificacionRepository(
+class NotificacionesViewModel @JvmOverloads constructor(
+    application: Application,
+    private val repositorio: NotificacionRepository = NotificacionRepository(
         AppDatabase.obtener(application),
         Notificador(application)
     )
+) : AndroidViewModel(application) {
 
     private val _usuarioId = MutableStateFlow(-1)
 
