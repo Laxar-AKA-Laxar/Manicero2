@@ -24,7 +24,11 @@ data class LoginUi(
         get() = if (alias.isNotEmpty() || intento) Validador.requerido(alias, "El alias") else null
 
     val errClave: String?
-        get() = if (clave.isNotEmpty() || intento) Validador.requerido(clave, "La contraseña") else null
+        get() = if (clave.isNotEmpty() || intento) {
+            Validador.requerido(clave, "La contraseña", femenino = true)
+        } else {
+            null
+        }
 
     val valido: Boolean
         get() = Validador.requerido(alias, "El alias") == null &&

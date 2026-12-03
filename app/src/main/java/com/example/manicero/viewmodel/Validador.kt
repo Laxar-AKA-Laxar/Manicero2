@@ -5,8 +5,8 @@ object Validador {
     private val regexCorreo = Regex("^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}$")
     private val regexTelefono = Regex("^(\\+?56)?9\\d{8}$")
 
-    fun requerido(valor: String, campo: String): String? =
-        if (valor.isBlank()) "$campo es obligatorio" else null
+    fun requerido(valor: String, campo: String, femenino: Boolean = false): String? =
+        if (valor.isBlank()) "$campo es " + (if (femenino) "obligatoria" else "obligatorio") else null
 
     fun nombre(valor: String): String? = when {
         valor.isBlank() -> "El nombre es obligatorio"
