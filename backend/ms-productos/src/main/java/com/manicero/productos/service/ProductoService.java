@@ -55,13 +55,11 @@ public class ProductoService {
     }
 
     public Producto ajustarStock(Long id, int delta) {
-        Producto producto = buscar(id);
-        int nuevoStock = producto.getStock() + delta;
-        if (nuevoStock < 0) {
+        buscar(id);
+        if (repositorio.ajustarStock(id, delta) == 0) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "Stock insuficiente");
         }
-        producto.setStock(nuevoStock);
-        return repositorio.save(producto);
+        return buscar(id);
     }
 
     private Producto buscar(Long id) {
