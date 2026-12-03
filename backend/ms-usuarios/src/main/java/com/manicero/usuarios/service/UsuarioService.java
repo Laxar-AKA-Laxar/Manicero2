@@ -41,7 +41,7 @@ public class UsuarioService {
         Usuario usuario = new Usuario();
         copiarDatos(usuario, datos);
         usuario.setClaveHash(encoder.encode(datos.clave()));
-        usuario.setRol(datos.rol() == null || datos.rol().isBlank() ? "CLIENTE" : datos.rol());
+        usuario.setRol("CLIENTE");
         return UsuarioResponse.desde(repositorio.save(usuario));
     }
 
@@ -53,9 +53,6 @@ public class UsuarioService {
         copiarDatos(usuario, datos);
         if (datos.clave() != null && !datos.clave().isBlank()) {
             usuario.setClaveHash(encoder.encode(datos.clave()));
-        }
-        if (datos.rol() != null && !datos.rol().isBlank()) {
-            usuario.setRol(datos.rol());
         }
         return UsuarioResponse.desde(repositorio.save(usuario));
     }
