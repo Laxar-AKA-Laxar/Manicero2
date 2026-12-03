@@ -1,0 +1,10 @@
+C:\Users\lucia\AndroidStudioProjects\Manicero\backend\ms-pedidos\src\main\java\com\manicero\pedidos\client\ProductosClient.java
+C:\Users\lucia\AndroidStudioProjects\Manicero\backend\ms-pedidos\src\main\java\com\manicero\pedidos\controller\PedidoController.java
+C:\Users\lucia\AndroidStudioProjects\Manicero\backend\ms-pedidos\src\main\java\com\manicero\pedidos\dto\PedidoRequest.java
+C:\Users\lucia\AndroidStudioProjects\Manicero\backend\ms-pedidos\src\main\java\com\manicero\pedidos\exception\GlobalExceptionHandler.java
+C:\Users\lucia\AndroidStudioProjects\Manicero\backend\ms-pedidos\src\main\java\com\manicero\pedidos\model\EstadoPedido.java
+C:\Users\lucia\AndroidStudioProjects\Manicero\backend\ms-pedidos\src\main\java\com\manicero\pedidos\model\Pedido.java
+C:\Users\lucia\AndroidStudioProjects\Manicero\backend\ms-pedidos\src\main\java\com\manicero\pedidos\model\PedidoItem.java
+C:\Users\lucia\AndroidStudioProjects\Manicero\backend\ms-pedidos\src\main\java\com\manicero\pedidos\MsPedidosApplication.java
+C:\Users\lucia\AndroidStudioProjects\Manicero\backend\ms-pedidos\src\main\java\com\manicero\pedidos\repository\PedidoRepository.java
+C:\Users\lucia\AndroidStudioProjects\Manicero\backend\ms-pedidos\src\main\java\com\manicero\pedidos\service\PedidoService.java
