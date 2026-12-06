@@ -128,7 +128,7 @@ class ProductoFormViewModelTest {
     fun `guardar un producto nuevo envia los datos limpios con un codigo nuevo`() {
         val enviado = slot<Producto>()
         coEvery { repositorio.nuevoCodigo() } returns "OYL-007"
-        coEvery { repositorio.guardar(capture(enviado)) } just Runs
+        coEvery { repositorio.guardar(capture(enviado)) } returns true
         val viewModel = crearNuevo()
         llenar(viewModel)
 
@@ -148,7 +148,7 @@ class ProductoFormViewModelTest {
     @Test
     fun `guardar al editar actualiza el producto y conserva su id y su codigo`() {
         val enviado = slot<Producto>()
-        coEvery { repositorio.actualizar(capture(enviado)) } just Runs
+        coEvery { repositorio.actualizar(capture(enviado)) } returns true
         val viewModel = crearEdicion()
         viewModel.actualizar { it.copy(precio = "3500") }
 
@@ -160,5 +160,29 @@ class ProductoFormViewModelTest {
         enviado.captured.nombre shouldBe "Almendras"
         viewModel.form.value.guardado shouldBe true
         coVerify(exactly = 0) { repositorio.guardar(any()) }
+    }
+    @Test
+    fun `guardar muestra un error si el servidor falla y no marca como guardado`() {
+        coEvery { repositorio.nuevoCodigo() } returns "OYL-007"
+        coEvery { repositorio.guardar(any()) } returns false
+        val viewModel = crearNuevo()
+        llenar(viewModel)
+
+        viewModel.guardar()
+
+        viewModel.form.value.guardado shouldBe false
+        viewModel.form.value.cargando shouldBe false
+        viewModel.form.value.error shouldBe "No se pudo guardar el producto. Revisa la conexión con el servidor"
+    }
+
+    @Test
+    fun `editar muestra un error si el servidor falla`() {
+        coEvery { repositorio.actualizar(any()) } returns false
+        val viewModel = crearEdicion()
+
+        viewModel.guardar()
+
+        viewModel.form.value.guardado shouldBe false
+        viewModel.form.value.error shouldBe "No se pudo guardar el producto. Revisa la conexión con el servidor"
     }
 }

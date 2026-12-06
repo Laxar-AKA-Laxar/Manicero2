@@ -42,6 +42,17 @@ class PedidoRepository(
     } catch (e: Exception) {
         false
     }
+    suspend fun cancelar(id: Int): Boolean = try {
+        val respuesta = api.cancelar(id)
+        if (respuesta.isSuccessful) {
+            pedidos.eliminarItems(id)
+            pedidos.eliminarPedido(id)
+            catalogo.refrescar()
+        }
+        respuesta.isSuccessful
+    } catch (e: Exception) {
+        false
+    }
 
     suspend fun confirmar(usuarioId: Int, entrega: String): Long {
         val lista = carrito.listar(usuarioId)

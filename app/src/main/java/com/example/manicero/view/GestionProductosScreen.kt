@@ -15,8 +15,10 @@ import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Search
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Card
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FloatingActionButton
@@ -26,7 +28,9 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
@@ -37,6 +41,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.manicero.model.Producto
 import com.example.manicero.viewmodel.FILTROS_GESTION
 import com.example.manicero.viewmodel.GestionViewModel
+import kotlinx.coroutines.delay
 
 @Composable
 fun GestionProductosScreen(
@@ -47,10 +52,40 @@ fun GestionProductosScreen(
     val productos by viewModel.productos.collectAsState()
     val busqueda by viewModel.busqueda.collectAsState()
     val filtro by viewModel.filtro.collectAsState()
+    val porEliminar by viewModel.porEliminar.collectAsState()
+    val aviso by viewModel.aviso.collectAsState()
+
+    LaunchedEffect(aviso) {
+        if (aviso != null) {
+            delay(3000)
+            viewModel.cerrarAviso()
+        }
+    }
+
+    porEliminar?.let { producto ->
+        AlertDialog(
+            onDismissRequest = viewModel::cancelarEliminar,
+            title = { Text("Eliminar producto") },
+            text = { Text("¿Eliminar ${producto.nombre}? Esta acción no se puede deshacer.") },
+            confirmButton = {
+                TextButton(onClick = viewModel::confirmarEliminar) { Text("Eliminar") }
+            },
+            dismissButton = {
+                TextButton(onClick = viewModel::cancelarEliminar) { Text("Cancelar") }
+            }
+        )
+    }
 
     Box(modifier = Modifier.fillMaxSize()) {
         Column(modifier = Modifier.fillMaxSize().padding(16.dp)) {
             Text(text = "Gestión de productos", style = MaterialTheme.typography.headlineSmall)
+            aviso?.let {
+                Text(
+                    text = it,
+                    color = MaterialTheme.colorScheme.primary,
+                    style = MaterialTheme.typography.bodyMedium
+                )
+            }
             Spacer(modifier = Modifier.height(12.dp))
             OutlinedTextField(
                 value = busqueda,
@@ -79,6 +114,7 @@ fun GestionProductosScreen(
                     FilaProducto(
                         producto = producto,
                         alEditar = { alEditar(producto.id) },
+                        alEliminar = { viewModel.pedirEliminar(producto) },
                         alCambiarActivo = { activo -> viewModel.cambiarActivo(producto, activo) }
                     )
                 }
@@ -97,6 +133,7 @@ fun GestionProductosScreen(
 private fun FilaProducto(
     producto: Producto,
     alEditar: () -> Unit,
+    alEliminar: () -> Unit,
     alCambiarActivo: (Boolean) -> Unit
 ) {
     Card(modifier = Modifier.fillMaxWidth()) {
@@ -127,6 +164,9 @@ private fun FilaProducto(
             }
             IconButton(onClick = alEditar) {
                 Icon(Icons.Default.Edit, contentDescription = "Editar")
+            }
+            IconButton(onClick = alEliminar) {
+                Icon(Icons.Default.Delete, contentDescription = "Eliminar")
             }
             Switch(checked = producto.activo, onCheckedChange = alCambiarActivo)
         }

@@ -13,13 +13,17 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -32,18 +36,54 @@ import androidx.compose.ui.unit.dp
 import com.example.manicero.model.EstadoPedido
 import com.example.manicero.model.Pedido
 import com.example.manicero.viewmodel.PedidoViewModel
+import kotlinx.coroutines.delay
 
 @Composable
 fun PedidosScreen(viewModel: PedidoViewModel) {
     val pedidos by viewModel.pedidos.collectAsState()
     val filtro by viewModel.filtro.collectAsState()
     val esAdmin by viewModel.esAdmin.collectAsState()
+    val aviso by viewModel.aviso.collectAsState()
+    var porCancelar by remember { mutableStateOf<Pedido?>(null) }
+
+    LaunchedEffect(aviso) {
+        if (aviso != null) {
+            delay(3000)
+            viewModel.cerrarAviso()
+        }
+    }
+
+    porCancelar?.let { pedido ->
+        AlertDialog(
+            onDismissRequest = { porCancelar = null },
+            title = { Text("Cancelar pedido") },
+            text = { Text("¿Cancelar el pedido ${numeroPedido(pedido.id)}? El stock volverá al catálogo.") },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        viewModel.cancelar(pedido)
+                        porCancelar = null
+                    }
+                ) { Text("Cancelar pedido") }
+            },
+            dismissButton = {
+                TextButton(onClick = { porCancelar = null }) { Text("Volver") }
+            }
+        )
+    }
 
     Column(modifier = Modifier.fillMaxSize().padding(16.dp)) {
         Text(
             text = if (esAdmin) "Pedidos recibidos" else "Mis pedidos",
             style = MaterialTheme.typography.headlineSmall
         )
+        aviso?.let {
+            Text(
+                text = it,
+                color = MaterialTheme.colorScheme.primary,
+                style = MaterialTheme.typography.bodyMedium
+            )
+        }
         Spacer(modifier = Modifier.height(12.dp))
         LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             item {
@@ -69,7 +109,12 @@ fun PedidosScreen(viewModel: PedidoViewModel) {
         } else {
             LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 items(pedidos, key = { it.id }) { pedido ->
-                    TarjetaPedido(pedido, viewModel, esAdmin)
+                    TarjetaPedido(
+                        pedido = pedido,
+                        viewModel = viewModel,
+                        esAdmin = esAdmin,
+                        alCancelar = { porCancelar = pedido }
+                    )
                 }
             }
         }
@@ -77,7 +122,12 @@ fun PedidosScreen(viewModel: PedidoViewModel) {
 }
 
 @Composable
-private fun TarjetaPedido(pedido: Pedido, viewModel: PedidoViewModel, esAdmin: Boolean) {
+private fun TarjetaPedido(
+    pedido: Pedido,
+    viewModel: PedidoViewModel,
+    esAdmin: Boolean,
+    alCancelar: () -> Unit
+) {
     var abierto by remember(pedido.id) { mutableStateOf(false) }
     val detalle by remember(pedido.id) { viewModel.items(pedido.id) }
         .collectAsState(initial = emptyList())
@@ -129,6 +179,15 @@ private fun TarjetaPedido(pedido: Pedido, viewModel: PedidoViewModel, esAdmin: B
                         modifier = Modifier.fillMaxWidth()
                     ) {
                         Text("Marcar como $siguiente")
+                    }
+                }
+                if (pedido.estado == EstadoPedido.PENDIENTE) {
+                    Spacer(modifier = Modifier.height(8.dp))
+                    OutlinedButton(
+                        onClick = alCancelar,
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Text("Cancelar pedido")
                     }
                 }
             }

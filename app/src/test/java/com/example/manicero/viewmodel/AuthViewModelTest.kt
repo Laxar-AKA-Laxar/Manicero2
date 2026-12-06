@@ -24,6 +24,7 @@ import kotlinx.coroutines.test.setMain
 import org.junit.After
 import org.junit.Before
 import org.junit.Test
+import java.io.IOException
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class AuthViewModelTest {
@@ -210,5 +211,35 @@ class AuthViewModelTest {
 
         viewModel.usuario.value.shouldBeNull()
         verify(exactly = 1) { sesion.cerrar() }
+    }
+    @Test
+    fun `iniciar sesion sin conexion muestra el error de conexion y no guarda la sesion`() {
+        coEvery { repositorio.autenticar(any(), any()) } throws IOException("sin red")
+        val viewModel = crear()
+        var entro = false
+        viewModel.cambiarLoginAlias("ana_t")
+        viewModel.cambiarLoginClave("ana12345")
+
+        viewModel.iniciarSesion { entro = true }
+
+        entro shouldBe false
+        viewModel.login.value.error shouldBe "No se pudo conectar con el servidor"
+        viewModel.login.value.cargando shouldBe false
+        verify(exactly = 0) { sesion.guardar(any()) }
+    }
+
+    @Test
+    fun `registrar sin conexion muestra el error de conexion y no inicia sesion`() {
+        coEvery { repositorio.registrar(any()) } throws IOException("sin red")
+        val viewModel = crear()
+        var entro = false
+        viewModel.actualizarRegistro { registroValido }
+
+        viewModel.registrar { entro = true }
+
+        entro shouldBe false
+        viewModel.registro.value.error shouldBe "No se pudo conectar con el servidor"
+        viewModel.registro.value.cargando shouldBe false
+        verify(exactly = 0) { sesion.guardar(any()) }
     }
 }

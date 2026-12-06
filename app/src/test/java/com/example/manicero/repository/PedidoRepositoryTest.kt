@@ -138,4 +138,30 @@ class PedidoRepositoryTest {
 
         coVerify(exactly = 0) { pedidoDao.insertarPedido(any()) }
     }
+    @Test
+    fun `cancelar elimina el pedido local y refresca el stock cuando el servidor acepta`() = runTest {
+        coEvery { api.cancelar(9) } returns Response.success(Unit)
+
+        repositorio.cancelar(9) shouldBe true
+
+        coVerify(exactly = 1) { pedidoDao.eliminarItems(9) }
+        coVerify(exactly = 1) { pedidoDao.eliminarPedido(9) }
+        coVerify(exactly = 1) { catalogo.refrescar() }
+    }
+
+    @Test
+    fun `cancelar no toca lo local si el servidor rechaza`() = runTest {
+        coEvery { api.cancelar(9) } returns Response.error<Unit>(409, "".toResponseBody())
+
+        repositorio.cancelar(9) shouldBe false
+
+        coVerify(exactly = 0) { pedidoDao.eliminarPedido(any()) }
+    }
+
+    @Test
+    fun `cancelar devuelve false si no hay conexion`() = runTest {
+        coEvery { api.cancelar(9) } throws IOException("sin red")
+
+        repositorio.cancelar(9) shouldBe false
+    }
 }

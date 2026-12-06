@@ -18,6 +18,7 @@ import kotlinx.coroutines.test.setMain
 import org.junit.After
 import org.junit.Before
 import org.junit.Test
+import io.mockk.coEvery
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class GestionViewModelTest {
@@ -94,5 +95,49 @@ class GestionViewModelTest {
         viewModel.cambiarActivo(almendras, false)
 
         coVerify(exactly = 1) { repositorio.cambiarActivo(1, false) }
+    }
+    @Test
+    fun `pedirEliminar guarda el producto a la espera de confirmacion`() = runTest {
+        val viewModel = crear()
+
+        viewModel.pedirEliminar(almendras)
+
+        viewModel.porEliminar.value shouldBe almendras
+        coVerify(exactly = 0) { repositorio.eliminar(any()) }
+    }
+
+    @Test
+    fun `cancelarEliminar descarta la solicitud`() = runTest {
+        val viewModel = crear()
+        viewModel.pedirEliminar(almendras)
+
+        viewModel.cancelarEliminar()
+
+        viewModel.porEliminar.value shouldBe null
+        coVerify(exactly = 0) { repositorio.eliminar(any()) }
+    }
+
+    @Test
+    fun `confirmarEliminar borra el producto y avisa`() = runTest {
+        coEvery { repositorio.eliminar(1) } returns true
+        val viewModel = crear()
+        viewModel.pedirEliminar(almendras)
+
+        viewModel.confirmarEliminar()
+
+        viewModel.porEliminar.value shouldBe null
+        viewModel.aviso.value shouldBe "Producto eliminado"
+        coVerify(exactly = 1) { repositorio.eliminar(1) }
+    }
+
+    @Test
+    fun `confirmarEliminar avisa del error si el servidor falla`() = runTest {
+        coEvery { repositorio.eliminar(1) } returns false
+        val viewModel = crear()
+        viewModel.pedirEliminar(almendras)
+
+        viewModel.confirmarEliminar()
+
+        viewModel.aviso.value shouldBe "No se pudo eliminar el producto. Revisa la conexión con el servidor"
     }
 }

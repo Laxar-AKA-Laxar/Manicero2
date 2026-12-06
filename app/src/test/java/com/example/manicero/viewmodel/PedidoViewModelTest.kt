@@ -239,4 +239,24 @@ class PedidoViewModelTest {
 
         viewModel.items(1).first() shouldBe listOf(item)
     }
+    @Test
+    fun `cancelar avisa cuando el servidor acepta`() = runTest {
+        coEvery { repositorio.cancelar(1) } returns true
+        val viewModel = crear()
+
+        viewModel.cancelar(pendiente)
+
+        viewModel.aviso.value shouldBe "Pedido cancelado"
+        coVerify(exactly = 1) { repositorio.cancelar(1) }
+    }
+
+    @Test
+    fun `cancelar avisa del error si el servidor rechaza`() = runTest {
+        coEvery { repositorio.cancelar(1) } returns false
+        val viewModel = crear()
+
+        viewModel.cancelar(pendiente)
+
+        viewModel.aviso.value shouldBe "No se pudo cancelar el pedido. Revisa la conexión con el servidor"
+    }
 }

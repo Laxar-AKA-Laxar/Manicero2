@@ -22,7 +22,8 @@ data class FormProductoUi(
     val intento: Boolean = false,
     val cargando: Boolean = false,
     val guardado: Boolean = false,
-    val esNuevo: Boolean = true
+    val esNuevo: Boolean = true,
+    val error: String? = null
 ) {
     private fun visible(valor: String, error: String?): String? =
         if (valor.isNotEmpty() || intento) error else null
@@ -87,9 +88,9 @@ class ProductoFormViewModel @JvmOverloads constructor(
         _form.value = actual
         if (!actual.valido) return
         viewModelScope.launch {
-            _form.update { it.copy(cargando = true) }
+            _form.update { it.copy(cargando = true, error = null) }
             val base = original
-            if (base == null) {
+            val exito = if (base == null) {
                 repositorio.guardar(
                     Producto(
                         nombre = actual.nombre.trim(),
@@ -113,7 +114,16 @@ class ProductoFormViewModel @JvmOverloads constructor(
                     )
                 )
             }
-            _form.update { it.copy(cargando = false, guardado = true) }
+            _form.update {
+                if (exito) {
+                    it.copy(cargando = false, guardado = true)
+                } else {
+                    it.copy(
+                        cargando = false,
+                        error = "No se pudo guardar el producto. Revisa la conexión con el servidor"
+                    )
+                }
+            }
         }
     }
 }

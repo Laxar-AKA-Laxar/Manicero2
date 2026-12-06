@@ -134,6 +134,13 @@ fun ProductoFormScreen(
             error = null,
             accion = ImeAction.Done
         )
+        AnimatedVisibility(visible = estado.error != null) {
+            Text(
+                text = estado.error.orEmpty(),
+                color = MaterialTheme.colorScheme.error,
+                style = MaterialTheme.typography.bodyMedium
+            )
+        }
         Button(
             onClick = viewModel::guardar,
             enabled = !estado.cargando && !estado.guardado,

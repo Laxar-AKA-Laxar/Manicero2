@@ -7,6 +7,7 @@ import com.example.manicero.data.remote.UsuarioApiService
 import com.example.manicero.data.remote.UsuarioDto
 import com.example.manicero.data.remote.UsuarioRequestDto
 import com.example.manicero.model.Usuario
+import retrofit2.HttpException
 
 class UsuarioRepository(
     private val api: UsuarioApiService = RetrofitBackend.usuarios
@@ -24,13 +25,13 @@ class UsuarioRepository(
                 rol = usuario.rol
             )
         ).aModelo()
-    } catch (e: Exception) {
+    } catch (e: HttpException) {
         null
     }
 
     suspend fun autenticar(alias: String, claveHash: String): Usuario? = try {
         api.login(LoginRequestDto(alias, claveHash)).aModelo()
-    } catch (e: Exception) {
+    } catch (e: HttpException) {
         null
     }
 

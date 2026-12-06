@@ -43,4 +43,7 @@ interface ProductoDao {
 
     @Update
     suspend fun actualizar(producto: Producto)
+
+    @Query("DELETE FROM productos WHERE id = :id")
+    suspend fun eliminar(id: Int)
 }

@@ -28,4 +28,10 @@ interface PedidoDao {
 
     @Query("UPDATE pedidos SET estado = :estado WHERE id = :id")
     suspend fun actualizarEstado(id: Int, estado: String)
+
+    @Query("DELETE FROM pedido_items WHERE pedidoId = :id")
+    suspend fun eliminarItems(id: Int)
+
+    @Query("DELETE FROM pedidos WHERE id = :id")
+    suspend fun eliminarPedido(id: Int)
 }

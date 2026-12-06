@@ -1,5 +1,6 @@
 package com.example.manicero.view
 
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -109,6 +110,13 @@ fun RegistroScreen(
             esClave = true,
             accion = ImeAction.Done
         )
+        AnimatedVisibility(visible = estado.error != null) {
+            Text(
+                text = estado.error.orEmpty(),
+                color = MaterialTheme.colorScheme.error,
+                style = MaterialTheme.typography.bodyMedium
+            )
+        }
         Button(
             onClick = { viewModel.registrar(alRegistrar) },
             enabled = !estado.cargando,

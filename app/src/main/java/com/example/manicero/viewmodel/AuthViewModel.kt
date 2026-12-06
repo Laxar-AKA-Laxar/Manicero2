@@ -11,7 +11,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-
+import java.io.IOException
 data class LoginUi(
     val alias: String = "",
     val clave: String = "",
@@ -44,7 +44,8 @@ data class RegistroUi(
     val confirmacion: String = "",
     val aliasEnUso: String? = null,
     val intento: Boolean = false,
-    val cargando: Boolean = false
+    val cargando: Boolean = false,
+    val error: String? = null
 ) {
     private fun visible(valor: String, error: String?): String? =
         if (valor.isNotEmpty() || intento) error else null
@@ -123,10 +124,17 @@ class AuthViewModel @JvmOverloads constructor(
         if (!actual.valido) return
         viewModelScope.launch {
             _login.update { it.copy(cargando = true, error = null) }
-            val encontrado = repositorio.autenticar(
-                actual.alias.trim().lowercase(),
-                Seguridad.hash(actual.clave)
-            )
+            val encontrado = try {
+                repositorio.autenticar(
+                    actual.alias.trim().lowercase(),
+                    Seguridad.hash(actual.clave)
+                )
+            } catch (e: IOException) {
+                _login.update {
+                    it.copy(cargando = false, error = "No se pudo conectar con el servidor")
+                }
+                return@launch
+            }
             if (encontrado == null) {
                 _login.update { it.copy(cargando = false, error = "Alias o contraseña incorrectos") }
             } else {
@@ -143,7 +151,7 @@ class AuthViewModel @JvmOverloads constructor(
         _registro.value = actual
         if (!actual.valido) return
         viewModelScope.launch {
-            _registro.update { it.copy(cargando = true) }
+            _registro.update { it.copy(cargando = true, error = null) }
             val nuevo = Usuario(
                 nombre = actual.nombre.trim(),
                 alias = actual.alias.trim().lowercase(),
@@ -153,7 +161,14 @@ class AuthViewModel @JvmOverloads constructor(
                 claveHash = Seguridad.hash(actual.clave),
                 rol = "CLIENTE"
             )
-            val creado = repositorio.registrar(nuevo)
+            val creado = try {
+                repositorio.registrar(nuevo)
+            } catch (e: IOException) {
+                _registro.update {
+                    it.copy(cargando = false, error = "No se pudo conectar con el servidor")
+                }
+                return@launch
+            }
             if (creado == null) {
                 _registro.update { it.copy(cargando = false, aliasEnUso = nuevo.alias) }
             } else {

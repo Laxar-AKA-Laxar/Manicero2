@@ -17,6 +17,7 @@ import okhttp3.ResponseBody.Companion.toResponseBody
 import org.junit.Test
 import retrofit2.HttpException
 import retrofit2.Response
+import io.kotest.assertions.throwables.shouldThrow
 
 class UsuarioRepositoryTest {
 
@@ -74,10 +75,17 @@ class UsuarioRepositoryTest {
     }
 
     @Test
-    fun `autenticar devuelve null si no hay conexion`() = runTest {
+    fun `autenticar propaga el error si no hay conexion`() = runTest {
         coEvery { api.login(any()) } throws IOException("sin red")
 
-        repositorio.autenticar("ana_t", "hash").shouldBeNull()
+        shouldThrow<IOException> { repositorio.autenticar("ana_t", "hash") }
+    }
+
+    @Test
+    fun `registrar propaga el error si no hay conexion`() = runTest {
+        coEvery { api.registrar(any()) } throws IOException("sin red")
+
+        shouldThrow<IOException> { repositorio.registrar(nuevo) }
     }
 
     @Test

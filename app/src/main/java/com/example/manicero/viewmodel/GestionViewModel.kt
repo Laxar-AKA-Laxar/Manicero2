@@ -27,6 +27,12 @@ class GestionViewModel @JvmOverloads constructor(
     private val _filtro = MutableStateFlow(FILTROS_GESTION.first())
     val filtro: StateFlow<String> = _filtro
 
+    private val _porEliminar = MutableStateFlow<Producto?>(null)
+    val porEliminar: StateFlow<Producto?> = _porEliminar
+
+    private val _aviso = MutableStateFlow<String?>(null)
+    val aviso: StateFlow<String?> = _aviso
+
     val productos: StateFlow<List<Producto>> = combine(
         repositorio.productos,
         _busqueda,
@@ -52,5 +58,29 @@ class GestionViewModel @JvmOverloads constructor(
 
     fun cambiarActivo(producto: Producto, activo: Boolean) {
         viewModelScope.launch { repositorio.cambiarActivo(producto.id, activo) }
+    }
+
+    fun pedirEliminar(producto: Producto) {
+        _porEliminar.value = producto
+    }
+
+    fun cancelarEliminar() {
+        _porEliminar.value = null
+    }
+
+    fun confirmarEliminar() {
+        val producto = _porEliminar.value ?: return
+        _porEliminar.value = null
+        viewModelScope.launch {
+            _aviso.value = if (repositorio.eliminar(producto.id)) {
+                "Producto eliminado"
+            } else {
+                "No se pudo eliminar el producto. Revisa la conexión con el servidor"
+            }
+        }
+    }
+
+    fun cerrarAviso() {
+        _aviso.value = null
     }
 }

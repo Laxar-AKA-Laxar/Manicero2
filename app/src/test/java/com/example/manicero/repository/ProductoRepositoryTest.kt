@@ -15,6 +15,8 @@ import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.runTest
 import org.junit.Before
 import org.junit.Test
+import okhttp3.ResponseBody.Companion.toResponseBody
+import retrofit2.Response
 
 class ProductoRepositoryTest {
 
@@ -159,5 +161,49 @@ class ProductoRepositoryTest {
         repositorio.cargarDatosDePrueba()
 
         coVerify(exactly = 0) { api.crear(any()) }
+    }
+    @Test
+    fun `eliminar borra el producto local si el servidor responde bien`() = runTest {
+        coEvery { api.eliminar(5) } returns Response.success(Unit)
+
+        repositorio.eliminar(5) shouldBe true
+
+        coVerify(exactly = 1) { dao.eliminar(5) }
+    }
+
+    @Test
+    fun `eliminar no toca la base local si el servidor rechaza`() = runTest {
+        coEvery { api.eliminar(5) } returns Response.error<Unit>(404, "".toResponseBody())
+
+        repositorio.eliminar(5) shouldBe false
+
+        coVerify(exactly = 0) { dao.eliminar(any()) }
+    }
+
+    @Test
+    fun `eliminar devuelve false si no hay conexion`() = runTest {
+        coEvery { api.eliminar(5) } throws IOException("sin red")
+
+        repositorio.eliminar(5) shouldBe false
+    }
+    @Test
+    fun `guardar devuelve true cuando el servidor acepta`() = runTest {
+        coEvery { api.crear(any()) } returns dto
+
+        repositorio.guardar(local.copy(id = 0)) shouldBe true
+    }
+
+    @Test
+    fun `guardar devuelve false si el servidor falla`() = runTest {
+        coEvery { api.crear(any()) } throws IOException("sin red")
+
+        repositorio.guardar(local) shouldBe false
+    }
+
+    @Test
+    fun `actualizar devuelve false si el servidor falla`() = runTest {
+        coEvery { api.actualizar(any(), any()) } throws IOException("sin red")
+
+        repositorio.actualizar(local) shouldBe false
     }
 }

@@ -28,18 +28,18 @@ class ProductoRepository(
         }
     }
 
-    suspend fun guardar(producto: Producto) {
-        try {
-            dao.insertar(api.crear(producto.aDto()).aModelo())
-        } catch (e: Exception) {
-        }
+    suspend fun guardar(producto: Producto): Boolean = try {
+        dao.insertar(api.crear(producto.aDto()).aModelo())
+        true
+    } catch (e: Exception) {
+        false
     }
 
-    suspend fun actualizar(producto: Producto) {
-        try {
-            dao.insertar(api.actualizar(producto.id, producto.aDto()).aModelo())
-        } catch (e: Exception) {
-        }
+    suspend fun actualizar(producto: Producto): Boolean = try {
+        dao.insertar(api.actualizar(producto.id, producto.aDto()).aModelo())
+        true
+    } catch (e: Exception) {
+        false
     }
 
     suspend fun cambiarActivo(id: Int, activo: Boolean) {
@@ -52,6 +52,13 @@ class ProductoRepository(
             dao.insertar(api.ajustarStock(id, cambio).aModelo())
         } catch (e: Exception) {
         }
+    }
+    suspend fun eliminar(id: Int): Boolean = try {
+        val respuesta = api.eliminar(id)
+        if (respuesta.isSuccessful) dao.eliminar(id)
+        respuesta.isSuccessful
+    } catch (e: Exception) {
+        false
     }
 
     suspend fun nuevoCodigo(): String =

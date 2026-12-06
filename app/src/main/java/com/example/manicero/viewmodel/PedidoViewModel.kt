@@ -48,6 +48,9 @@ class PedidoViewModel @JvmOverloads constructor(
     private val _confirmar = MutableStateFlow(ConfirmarUi())
     val confirmar: StateFlow<ConfirmarUi> = _confirmar
 
+    private val _aviso = MutableStateFlow<String?>(null)
+    val aviso: StateFlow<String?> = _aviso
+
     val esAdmin: StateFlow<Boolean> = _usuario
         .map { it?.rol == "ADMIN" }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), false)
@@ -90,6 +93,19 @@ class PedidoViewModel @JvmOverloads constructor(
                 notificaciones.estadoCambiado(pedido, siguiente)
             }
         }
+    }
+    fun cancelar(pedido: Pedido) {
+        viewModelScope.launch {
+            _aviso.value = if (repositorio.cancelar(pedido.id)) {
+                "Pedido cancelado"
+            } else {
+                "No se pudo cancelar el pedido. Revisa la conexión con el servidor"
+            }
+        }
+    }
+
+    fun cerrarAviso() {
+        _aviso.value = null
     }
 
     fun confirmarPedido(alExito: (Int) -> Unit) {
