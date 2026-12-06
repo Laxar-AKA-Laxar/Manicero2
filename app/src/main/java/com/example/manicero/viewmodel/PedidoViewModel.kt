@@ -32,13 +32,13 @@ data class ConfirmarUi(
 )
 
 @OptIn(ExperimentalCoroutinesApi::class)
-class PedidoViewModel(application: Application) : AndroidViewModel(application) {
-
-    private val repositorio = PedidoRepository(AppDatabase.obtener(application))
-    private val notificaciones = NotificacionRepository(
-        AppDatabase.obtener(application),
-        Notificador(application)
-    )
+class PedidoViewModel @JvmOverloads constructor(
+    application: Application,
+    private val repositorio: PedidoRepository =
+        PedidoRepository(AppDatabase.obtener(application)),
+    private val notificaciones: NotificacionRepository =
+        NotificacionRepository(AppDatabase.obtener(application), Notificador(application))
+) : AndroidViewModel(application) {
 
     private val _usuario = MutableStateFlow<Usuario?>(null)
 

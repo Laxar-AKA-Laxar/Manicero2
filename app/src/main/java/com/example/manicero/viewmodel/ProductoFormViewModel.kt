@@ -47,12 +47,12 @@ data class FormProductoUi(
                 ValidadorProducto.presentacion(presentacion) == null
 }
 
-class ProductoFormViewModel(
+class ProductoFormViewModel @JvmOverloads constructor(
     application: Application,
-    savedStateHandle: SavedStateHandle
+    savedStateHandle: SavedStateHandle,
+    private val repositorio: ProductoRepository =
+        ProductoRepository(AppDatabase.obtener(application).productoDao())
 ) : AndroidViewModel(application) {
-
-    private val repositorio = ProductoRepository(AppDatabase.obtener(application).productoDao())
     private val idProducto: Int = savedStateHandle["id"] ?: -1
     private var original: Producto? = null
 

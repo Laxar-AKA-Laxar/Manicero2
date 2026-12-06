@@ -31,10 +31,15 @@ data class MovimientoUi(
         }
 }
 
-class InventarioViewModel(application: Application) : AndroidViewModel(application) {
-
-    private val repositorio = ProductoRepository(AppDatabase.obtener(application).productoDao())
-
+class InventarioViewModel @JvmOverloads constructor(
+    application: Application,
+    private val repositorio: ProductoRepository =
+        ProductoRepository(AppDatabase.obtener(application).productoDao())
+) : AndroidViewModel(application) {class InventarioViewModel @JvmOverloads constructor(
+    application: Application,
+    private val repositorio: ProductoRepository =
+        ProductoRepository(AppDatabase.obtener(application).productoDao())
+) : AndroidViewModel(application)
     private val _busqueda = MutableStateFlow("")
     val busqueda: StateFlow<String> = _busqueda
 
