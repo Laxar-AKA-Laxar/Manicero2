@@ -195,4 +195,10 @@ Capturas de la verificación de la firma:
 - **Commits por integrante:** [Github](https://github.com/Laxar-AKA-Laxar/Manicero2)
 - **Planificación en Trello:** [TRELLO](https://trello.com/b/HCSTDHvH/app-manicero)
 
+Si la app no conecta con los microservicios en el emulador, ejecutar:
+adb reverse tcp:8081 tcp:8081
+adb reverse tcp:8082 tcp:8082
+adb reverse tcp:8083 tcp:8083
+y cambiar HOST en RetrofitBackend.kt a "http://127.0.0.1".
+
 Todos los datos de la app son ficticios.
