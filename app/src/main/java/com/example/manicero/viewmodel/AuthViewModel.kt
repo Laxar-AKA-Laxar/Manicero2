@@ -184,4 +184,28 @@ class AuthViewModel @JvmOverloads constructor(
         sesion.cerrar()
         _usuario.value = null
     }
+    fun actualizarPerfil(
+        nombre: String, correo: String, telefono: String, direccion: String,
+        alTerminar: (Boolean) -> Unit
+    ) {
+        val actual = _usuario.value ?: return
+        viewModelScope.launch {
+            val nuevo = repositorio.actualizar(
+                actual.id,
+                actual.copy(nombre = nombre, correo = correo, telefono = telefono, direccion = direccion)
+            )
+            if (nuevo != null) _usuario.value = nuevo
+            alTerminar(nuevo != null)
+        }
+    }
+
+    fun eliminarCuenta(alTerminar: (Boolean) -> Unit) {
+        val actual = _usuario.value ?: return
+        if (actual.rol == "ADMIN") { alTerminar(false); return }   // no borrar al admin
+        viewModelScope.launch {
+            val ok = repositorio.eliminar(actual.id)
+            if (ok) { sesion.cerrar(); _usuario.value = null }
+            alTerminar(ok)
+        }
+    }
 }

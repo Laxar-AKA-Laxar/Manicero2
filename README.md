@@ -192,7 +192,7 @@ Capturas de la verificación de la firma:
 
 ## Trabajo colaborativo
 
-- **Commits por integrante:** ver la pestaña Insights, Contributors del repositorio.
-- **Planificación en Trello:** TRELLO_URL
+- **Commits por integrante:** [Github](https://github.com/Laxar-AKA-Laxar/Manicero2)
+- **Planificación en Trello:** [TRELLO](https://trello.com/b/HCSTDHvH/app-manicero)
 
 Todos los datos de la app son ficticios.

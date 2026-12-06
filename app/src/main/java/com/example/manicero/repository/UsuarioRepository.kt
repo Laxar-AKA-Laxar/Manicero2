@@ -68,4 +68,26 @@ class UsuarioRepository(
         claveHash = "",
         rol = rol
     )
+    suspend fun actualizar(id: Int, usuario: Usuario): Usuario? = try {
+        api.actualizar(
+            id,
+            UsuarioRequestDto(
+                nombre = usuario.nombre,
+                alias = usuario.alias,
+                correo = usuario.correo,
+                telefono = usuario.telefono,
+                direccion = usuario.direccion,
+                clave = null,          // el backend deja la clave igual si viene null
+                rol = usuario.rol
+            )
+        ).aModelo()
+    } catch (e: Exception) {
+        null
+    }
+
+    suspend fun eliminar(id: Int): Boolean = try {
+        api.eliminar(id).isSuccessful
+    } catch (e: Exception) {
+        false
+    }
 }
