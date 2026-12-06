@@ -1,6 +1,0 @@
-com\manicero\productos\MsProductosApplication.class
-com\manicero\productos\model\Producto.class
-com\manicero\productos\exception\GlobalExceptionHandler.class
-com\manicero\productos\service\ProductoService.class
-com\manicero\productos\repository\ProductoRepository.class
-com\manicero\productos\controller\ProductoController.class

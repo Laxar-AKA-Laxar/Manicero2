@@ -2,13 +2,18 @@ package com.example.manicero.repository
 
 import com.example.manicero.data.AppDatabase
 import com.example.manicero.data.Notificador
+import com.example.manicero.data.remote.RetrofitBackend
+import com.example.manicero.data.remote.UsuarioApiService
 import com.example.manicero.model.Notificacion
 import com.example.manicero.model.Pedido
 import java.util.Locale
 import kotlinx.coroutines.flow.Flow
-import com.example.manicero.data.remote.RetrofitBackend
 
-class NotificacionRepository(base: AppDatabase, private val notificador: Notificador) {
+class NotificacionRepository(
+    base: AppDatabase,
+    private val notificador: Notificador,
+    private val usuarios: UsuarioApiService = RetrofitBackend.usuarios
+) {
 
     private val dao = base.notificacionDao()
 
@@ -22,7 +27,7 @@ class NotificacionRepository(base: AppDatabase, private val notificador: Notific
 
     suspend fun nuevoPedido(idPedido: Int) {
         val adminId = try {
-            RetrofitBackend.usuarios.listar().firstOrNull { it.alias == "admin" }?.id
+            usuarios.listar().firstOrNull { it.alias == "admin" }?.id
         } catch (e: Exception) {
             null
         } ?: return
