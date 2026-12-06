@@ -170,7 +170,7 @@ Se consume con Retrofit (`ClimaApiService`) y se muestra en la pantalla de inici
 .\gradlew.bat createDebugUnitTestCoverageReport
 ```
 
-El reporte queda en `app/build/reports/coverage/test/debug/index.html`. Pruebas con JUnit, MockK y Kotest sobre ViewModels y repositorios. Cobertura actual: `repository` 93% y `viewmodel` 89%.
+El reporte queda en `app/build/reports/coverage/test/debug/index.html`. Pruebas con JUnit, MockK y Kotest sobre ViewModels y repositorios. Cobertura actual: `repository` 90% y `viewmodel` 87%.
 
 ## APK firmado y llave
 
